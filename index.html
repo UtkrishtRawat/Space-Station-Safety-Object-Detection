@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Station Safety Detection - AI-Powered Safety Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>🛰️ Space Station Safety Detection</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link active" data-section="home">Home</a>
+                <a href="#demo" class="nav-link" data-section="demo">Detection Demo</a>
+                <a href="#dashboard" class="nav-link" data-section="dashboard">Performance</a>
+                <a href="#live" class="nav-link" data-section="live">Live Simulation</a>
+                <a href="#docs" class="nav-link" data-section="docs">Documentation</a>
+                <a href="#falcon" class="nav-link" data-section="falcon">Falcon Integration</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="container">
+                <div class="hero">
+                    <h1>AI-Powered Space Station Safety Monitoring</h1>
+                    <p class="hero-subtitle">Advanced YOLO-based object detection system for critical safety equipment identification in space environments</p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">74.2%</div>
+                            <div class="stat-label">mAP@0.5</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">28ms</div>
+                            <div class="stat-label">Inference Speed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">7</div>
+                            <div class="stat-label">Safety Objects</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="safety-objects">
+                    <h2>Detected Safety Equipment</h2>
+                    <div class="objects-grid" id="objectsGrid">
+                        <!-- Objects will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="features-overview">
+                    <h2>System Features</h2>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔍</div>
+                            <h3>Real-Time Detection</h3>
+                            <p>Instant identification of safety equipment with high precision bounding boxes</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3>Performance Monitoring</h3>
+                            <p>Comprehensive metrics tracking and model performance visualization</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🚀</div>
+                            <h3>Falcon Integration</h3>
+                            <p>Synthetic data generation for continuous model improvement</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">⚡</div>
+                            <h3>Edge Deployment</h3>
+                            <p>Optimized for real-time space station monitoring systems</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detection Demo Section -->
+        <section id="demo" class="section">
+            <div class="container">
+                <h1>Object Detection Demo</h1>
+                <p>Upload an image to test the YOLO model's safety equipment detection capabilities</p>
+
+                <div class="demo-container">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <div class="upload-icon">📁</div>
+                            <h3>Drop image here or click to upload</h3>
+                            <p>Supports JPG, PNG formats</p>
+                            <input type="file" id="imageInput" accept="image/*" class="hidden">
+                        </div>
+                    </div>
+
+                    <div class="detection-results hidden" id="detectionResults">
+                        <div class="results-header">
+                            <h3>Detection Results</h3>
+                            <button class="btn btn--secondary" id="resetDemo">Upload New Image</button>
+                        </div>
+                        <div class="image-container">
+                            <canvas id="detectionCanvas"></canvas>
+                        </div>
+                        <div class="detections-list" id="detectionsList">
+                            <!-- Detection results will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Performance Dashboard Section -->
+        <section id="dashboard" class="section">
+            <div class="container">
+                <h1>Model Performance Dashboard</h1>
+                <p>Comprehensive analysis of the YOLO model's detection accuracy and efficiency</p>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">🎯</div>
+                        <div class="metric-value">74.2%</div>
+                        <div class="metric-label">mAP@0.5</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">📈</div>
+                        <div class="metric-value">79.8%</div>
+                        <div class="metric-label">Precision</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">🔄</div>
+                        <div class="metric-value">75.6%</div>
+                        <div class="metric-label">Recall</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">⚡</div>
+                        <div class="metric-value">28ms</div>
+                        <div class="metric-label">Inference Speed</div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Class Performance Metrics</h3>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="classPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Training Progress</h3>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="trainingProgressChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Simulation Section -->
+        <section id="live" class="section">
+            <div class="container">
+                <h1>Live Detection Simulation</h1>
+                <p>Real-time safety monitoring simulation for space station environments</p>
+
+                <div class="simulation-controls">
+                    <button class="btn btn--primary" id="startSimulation">Start Simulation</button>
+                    <button class="btn btn--secondary" id="stopSimulation">Stop Simulation</button>
+                    <div class="simulation-status">
+                        <span class="status-indicator" id="simulationStatus">●</span>
+                        <span id="simulationText">Simulation Stopped</span>
+                    </div>
+                </div>
+
+                <div class="simulation-container">
+                    <div class="simulation-feed">
+                        <div class="feed-header">
+                            <h3>Space Station Camera Feed</h3>
+                            <div class="timestamp" id="feedTimestamp">--:--:--</div>
+                        </div>
+                        <div class="feed-content">
+                            <canvas id="simulationCanvas"></canvas>
+                            <div class="detection-overlay" id="detectionOverlay">
+                                <!-- Live detection results will appear here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alerts-panel">
+                        <h3>Safety Alerts</h3>
+                        <div class="alerts-list" id="alertsList">
+                            <div class="alert-message">System ready for monitoring</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Documentation Section -->
+        <section id="docs" class="section">
+            <div class="container">
+                <h1>Technical Documentation</h1>
+                <p>Detailed information about the model architecture, training process, and implementation</p>
+
+                <div class="docs-grid">
+                    <div class="doc-card">
+                        <h3>Model Architecture</h3>
+                        <div class="doc-content">
+                            <div class="spec-item">
+                                <span class="spec-label">Framework:</span>
+                                <span class="spec-value">YOLOv8</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Input Resolution:</span>
+                                <span class="spec-value">640x640</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Backend:</span>
+                                <span class="spec-value">PyTorch + Ultralytics</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Hardware:</span>
+                                <span class="spec-value">NVIDIA GPU</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card">
+                        <h3>Dataset Information</h3>
+                        <div class="doc-content">
+                            <div class="spec-item">
+                                <span class="spec-label">Training Images:</span>
+                                <span class="spec-value">2,840</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Validation Images:</span>
+                                <span class="spec-value">560</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Test Images:</span>
+                                <span class="spec-value">280</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Training Epochs:</span>
+                                <span class="spec-value">100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card">
+                        <h3>Deployment Options</h3>
+                        <div class="doc-content">
+                            <ul class="deployment-list">
+                                <li>Cloud API Integration</li>
+                                <li>Edge Device Deployment</li>
+                                <li>Real-time Monitoring Systems</li>
+                                <li>Batch Processing Pipeline</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="doc-card">
+                        <h3>Performance Benchmarks</h3>
+                        <div class="doc-content">
+                            <div class="benchmark-item">
+                                <span class="benchmark-label">Overall F1 Score:</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 77.6%">77.6%</div>
+                                </div>
+                            </div>
+                            <div class="benchmark-item">
+                                <span class="benchmark-label">mAP@0.5:0.95:</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 52.1%">52.1%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Falcon Integration Section -->
+        <section id="falcon" class="section">
+            <div class="container">
+                <h1>Falcon Synthetic Data Integration</h1>
+                <p>Leveraging digital twin technology for enhanced model training and continuous improvement</p>
+
+                <div class="falcon-overview">
+                    <div class="falcon-card">
+                        <h3>Digital Twin Benefits</h3>
+                        <ul class="benefits-list" id="benefitsList">
+                            <!-- Benefits will be populated by JavaScript -->
+                        </ul>
+                    </div>
+
+                    <div class="falcon-card">
+                        <h3>Model Update Pipeline</h3>
+                        <div class="pipeline-steps" id="pipelineSteps">
+                            <!-- Pipeline steps will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="future-improvements">
+                    <h3>Future Enhancements</h3>
+                    <div class="improvements-grid">
+                        <div class="improvement-item">
+                            <div class="improvement-icon">🔄</div>
+                            <h4>Automated Retraining</h4>
+                            <p>Continuous model updates based on performance monitoring</p>
+                        </div>
+                        <div class="improvement-item">
+                            <div class="improvement-icon">🎯</div>
+                            <h4>Enhanced Scenarios</h4>
+                            <p>Expanded synthetic data generation for edge cases</p>
+                        </div>
+                        <div class="improvement-item">
+                            <div class="improvement-icon">🚀</div>
+                            <h4>Real-time Integration</h4>
+                            <p>Live deployment with automatic model switching</p>
+                        </div>
+                        <div class="improvement-item">
+                            <div class="improvement-icon">📱</div>
+                            <h4>Mobile Deployment</h4>
+                            <p>Optimized models for mobile and IoT devices</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Space Station Safety Detection Project. Powered by AI and Falcon Synthetic Data.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
