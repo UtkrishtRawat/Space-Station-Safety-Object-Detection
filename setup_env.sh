@@ -1,43 +1,28 @@
-#!/bin/bash
-# Space Station Safety Detection - Environment Setup Script
-# Duality AI Hackathon 2025
+#!/usr/bin/env bash
+# Set up a local virtual environment and install dependencies.
+# Usage: ./setup_env.sh   (then: source .venv/bin/activate)
+set -euo pipefail
+cd "$(dirname "$0")"
 
-echo "Setting up Space Station Safety Detection Environment..."
-echo "======================================================"
+PYTHON="${PYTHON:-python3}"
+echo "Using $($PYTHON --version) from $(command -v "$PYTHON")"
+echo "Python 3.10-3.12 is recommended for torch/ultralytics wheels."
 
-# Create conda environment
-echo "Creating conda environment 'space_detection'..."
-conda create -n space_detection python=3.9 -y
+if [ ! -d .venv ]; then
+    "$PYTHON" -m venv .venv
+fi
 
-# Activate environment
-echo "Activating environment..."
-conda activate space_detection
+# shellcheck disable=SC1091
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 
-# Install PyTorch with CUDA support (adjust based on your CUDA version)
-echo "Installing PyTorch..."
-conda install pytorch torchvision torchaudio pytorch-cuda=11.8 -c pytorch -c nvidia -y
+mkdir -p data/train/images data/train/labels \
+         data/val/images data/val/labels \
+         data/test/images data/test/labels
 
-# Install requirements
-echo "Installing Python packages..."
-pip install -r requirements.txt
-
-# Create directory structure
-echo "Creating project directories..."
-mkdir -p data/{train,val,test}/{images,labels}
-mkdir -p models
-mkdir -p results
-mkdir -p docs
-
-echo "Environment setup completed!"
-echo "==============================="
-echo "To activate the environment, run:"
-echo "conda activate space_detection"
-echo ""
-echo "Directory structure created:"
-echo "├── data/"
-echo "│   ├── train/{images,labels}/"
-echo "│   ├── val/{images,labels}/"  
-echo "│   └── test/{images,labels}/"
-echo "├── models/"
-echo "├── results/"
-echo "└── docs/"
+echo
+echo "Done. Activate the environment with:"
+echo "  source .venv/bin/activate"
+echo "Then put the dataset under data/ (see README) and run:"
+echo "  python train.py --config config.yaml --epochs 100 --batch-size 16"

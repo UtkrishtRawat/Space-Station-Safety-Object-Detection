@@ -1,4 +1,8 @@
-// Space Station Safety Detection App JavaScript
+// Space Station Safety Detection - static UI mockup.
+// IMPORTANT: no model runs in the browser. The boxes drawn on uploaded
+// images and in the "simulation" are fixed illustrative examples, and
+// there are no measured performance metrics in this repo yet. For real
+// inference/evaluation use predict.py / evaluate.py.
 
 // Application data
 const appData = {
@@ -53,30 +57,10 @@ const appData = {
       "importance": "Critical"
     }
   ],
-  "performance_metrics": {
-    "mAP_50": 0.742,
-    "mAP_50_95": 0.521,
-    "overall_precision": 0.798,
-    "overall_recall": 0.756,
-    "overall_f1": 0.776,
-    "inference_speed_ms": 28,
-    "training_epochs": 100,
-    "dataset_size": {
-      "train": 2840,
-      "val": 560,
-      "test": 280
-    }
-  },
-  "class_performance": [
-    {"class": "OxygenTank", "precision": 0.834, "recall": 0.789, "f1": 0.811},
-    {"class": "NitrogenTank", "precision": 0.812, "recall": 0.798, "f1": 0.805},
-    {"class": "FirstAidBox", "precision": 0.756, "recall": 0.734, "f1": 0.745},
-    {"class": "FireAlarm", "precision": 0.889, "recall": 0.823, "f1": 0.855},
-    {"class": "SafetySwitchPanel", "precision": 0.723, "recall": 0.687, "f1": 0.704},
-    {"class": "EmergencyPhone", "precision": 0.798, "recall": 0.756, "f1": 0.776},
-    {"class": "FireExtinguisher", "precision": 0.874, "recall": 0.845, "f1": 0.859}
-  ],
-  "sample_detections": [
+  // No measured metrics yet: train + evaluate on the Falcon dataset first.
+  "performance_metrics": null,
+  "class_performance": [],
+  "illustrative_detections": [
     {
       "image": "station_corridor_1.jpg",
       "objects": [
@@ -276,8 +260,8 @@ function processUploadedImage(imageSrc) {
 }
 
 function simulateDetection(ctx, canvasWidth, canvasHeight) {
-    // Generate random detections based on sample data
-    const sampleDetection = appData.sample_detections[Math.floor(Math.random() * appData.sample_detections.length)];
+    // Draw fixed illustrative boxes (NOT model output)
+    const sampleDetection = appData.illustrative_detections[Math.floor(Math.random() * appData.illustrative_detections.length)];
     const detections = [];
     
     sampleDetection.objects.forEach(obj => {
@@ -404,7 +388,7 @@ function stopLiveSimulation() {
     }
     
     // Clear alerts
-    alertsList.innerHTML = '<div class="alert-message">System ready for monitoring</div>';
+    alertsList.innerHTML = '<div class="alert-message">Mock simulation ready (no model connected)</div>';
 }
 
 function updateSimulationFeed(ctx) {
@@ -415,8 +399,8 @@ function updateSimulationFeed(ctx) {
     // Draw simulated space station environment
     drawSimulatedEnvironment(ctx);
     
-    // Simulate random detection
-    const sampleDetection = appData.sample_detections[currentSimulationImage % appData.sample_detections.length];
+    // Draw illustrative boxes (NOT model output)
+    const sampleDetection = appData.illustrative_detections[currentSimulationImage % appData.illustrative_detections.length];
     currentSimulationImage++;
     
     // Add random variations to detections
@@ -468,7 +452,7 @@ function drawSimulatedEnvironment(ctx) {
     ctx.fillStyle = '#8B949E';
     ctx.font = '10px Arial';
     ctx.fillText('Station Corridor Alpha-7', 10, 15);
-    ctx.fillText('Safety Monitor: ACTIVE', 350, 15);
+    ctx.fillText('MOCK FEED - illustrative only', 320, 15);
 }
 
 function updateSimulationAlerts(detections) {
@@ -487,7 +471,7 @@ function updateSimulationAlerts(detections) {
         } else if (objectInfo?.importance === 'Critical') {
             alertMessages.push({
                 type: 'success',
-                message: `${detection.class} detected and monitored`
+                message: `${detection.class} (illustrative box)`
             });
         }
     });
@@ -495,7 +479,7 @@ function updateSimulationAlerts(detections) {
     if (alertMessages.length === 0) {
         alertMessages.push({
             type: 'success',
-            message: 'All safety equipment properly detected'
+            message: 'Illustrative boxes only - no model is running'
         });
     }
     
@@ -514,7 +498,15 @@ function initializeCharts() {
 }
 
 function createClassPerformanceChart() {
-    const ctx = document.getElementById('classPerformanceChart').getContext('2d');
+    const canvas = document.getElementById('classPerformanceChart');
+    if (!appData.class_performance.length) {
+        const ctx = canvas.getContext('2d');
+        ctx.font = '14px Arial';
+        ctx.fillStyle = '#8B949E';
+        ctx.fillText('No measured class metrics yet - run evaluate.py after training.', 10, 30);
+        return;
+    }
+    const ctx = canvas.getContext('2d');
     
     const labels = appData.class_performance.map(item => item.class);
     const precisionData = appData.class_performance.map(item => (item.precision * 100).toFixed(1));
@@ -585,75 +577,14 @@ function createClassPerformanceChart() {
 }
 
 function createTrainingProgressChart() {
-    const ctx = document.getElementById('trainingProgressChart').getContext('2d');
-    
-    // Generate simulated training progress data
-    const epochs = Array.from({length: 100}, (_, i) => i + 1);
-    const trainLoss = epochs.map(epoch => {
-        const baseValue = 1.2;
-        const decay = Math.exp(-epoch / 30);
-        const noise = (Math.random() - 0.5) * 0.1;
-        return Math.max(0.1, baseValue * decay + noise);
-    });
-    
-    const valLoss = epochs.map((epoch, i) => {
-        return trainLoss[i] + Math.random() * 0.2;
-    });
-    
-    trainingProgressChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: epochs.filter((_, i) => i % 10 === 0), // Show every 10th epoch
-            datasets: [
-                {
-                    label: 'Training Loss',
-                    data: trainLoss.filter((_, i) => i % 10 === 0),
-                    borderColor: '#1FB8CD',
-                    backgroundColor: 'rgba(31, 184, 205, 0.1)',
-                    tension: 0.4,
-                    fill: false
-                },
-                {
-                    label: 'Validation Loss',
-                    data: valLoss.filter((_, i) => i % 10 === 0),
-                    borderColor: '#FFC185',
-                    backgroundColor: 'rgba(255, 193, 133, 0.1)',
-                    tension: 0.4,
-                    fill: false
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    labels: {
-                        color: '#F0F6FC'
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: {
-                        color: '#21262D'
-                    },
-                    ticks: {
-                        color: '#8B949E'
-                    }
-                },
-                x: {
-                    grid: {
-                        color: '#21262D'
-                    },
-                    ticks: {
-                        color: '#8B949E'
-                    }
-                }
-            }
-        }
-    });
+    // No training run is included in this repo, so there is no real
+    // training curve to plot. Ultralytics writes one to runs/train/...
+    // after train.py finishes.
+    const canvas = document.getElementById('trainingProgressChart');
+    const ctx = canvas.getContext('2d');
+    ctx.font = '14px Arial';
+    ctx.fillStyle = '#8B949E';
+    ctx.fillText('No training run yet - see runs/train/ after running train.py.', 10, 30);
 }
 
 // Populate Falcon integration info

@@ -1,0 +1,19 @@
+# Dataset and model weights (download / train locally, do not commit)
+data/
+*.pt
+models/
+
+# Training / evaluation output
+runs/
+results/
+training.log
+result_*.jpg
+result_*.mp4
+detections_*.json
+video_detections_*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

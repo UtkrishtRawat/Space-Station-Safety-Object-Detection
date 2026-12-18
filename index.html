@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Space Station Safety Detection - AI-Powered Safety Monitoring</title>
+    <title>Space Station Safety Detection - UI Mockup</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -17,7 +17,7 @@
                 <a href="#home" class="nav-link active" data-section="home">Home</a>
                 <a href="#demo" class="nav-link" data-section="demo">Detection Demo</a>
                 <a href="#dashboard" class="nav-link" data-section="dashboard">Performance</a>
-                <a href="#live" class="nav-link" data-section="live">Live Simulation</a>
+                <a href="#live" class="nav-link" data-section="live">Mock Simulation</a>
                 <a href="#docs" class="nav-link" data-section="docs">Documentation</a>
                 <a href="#falcon" class="nav-link" data-section="falcon">Falcon Integration</a>
             </div>
@@ -29,16 +29,16 @@
         <section id="home" class="section active">
             <div class="container">
                 <div class="hero">
-                    <h1>AI-Powered Space Station Safety Monitoring</h1>
-                    <p class="hero-subtitle">Advanced YOLO-based object detection system for critical safety equipment identification in space environments</p>
+                    <h1>Space Station Safety Detection</h1>
+                    <p class="hero-subtitle">Student project: YOLO-based detection of safety equipment in space station imagery. This page is a static UI mockup &mdash; no model runs in the browser, and the boxes/metrics shown are illustrative placeholders, not measured results.</p>
                     <div class="hero-stats">
                         <div class="stat-item">
-                            <div class="stat-number">74.2%</div>
-                            <div class="stat-label">mAP@0.5</div>
+                            <div class="stat-number">&mdash;</div>
+                            <div class="stat-label">mAP@0.5 (not measured yet)</div>
                         </div>
                         <div class="stat-item">
-                            <div class="stat-number">28ms</div>
-                            <div class="stat-label">Inference Speed</div>
+                            <div class="stat-number">&mdash;</div>
+                            <div class="stat-label">Inference speed (not measured yet)</div>
                         </div>
                         <div class="stat-item">
                             <div class="stat-number">7</div>
@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="safety-objects">
-                    <h2>Detected Safety Equipment</h2>
+                    <h2>Safety Equipment Classes</h2>
                     <div class="objects-grid" id="objectsGrid">
                         <!-- Objects will be populated by JavaScript -->
                     </div>
@@ -59,23 +59,23 @@
                     <div class="features-grid">
                         <div class="feature-card">
                             <div class="feature-icon">🔍</div>
-                            <h3>Real-Time Detection</h3>
-                            <p>Instant identification of safety equipment with high precision bounding boxes</p>
+                            <h3>Detection (Python)</h3>
+                            <p>predict.py runs a trained YOLO model on images/video; it is not wired into this page</p>
                         </div>
                         <div class="feature-card">
                             <div class="feature-icon">📊</div>
-                            <h3>Performance Monitoring</h3>
-                            <p>Comprehensive metrics tracking and model performance visualization</p>
+                            <h3>Evaluation (Python)</h3>
+                            <p>evaluate.py reports mAP/precision/recall once a model is trained on the dataset</p>
                         </div>
                         <div class="feature-card">
                             <div class="feature-icon">🚀</div>
-                            <h3>Falcon Integration</h3>
-                            <p>Synthetic data generation for continuous model improvement</p>
+                            <h3>Falcon Dataset</h3>
+                            <p>Training data comes from Duality AI's Falcon synthetic dataset (not included in this repo)</p>
                         </div>
                         <div class="feature-card">
                             <div class="feature-icon">⚡</div>
-                            <h3>Edge Deployment</h3>
-                            <p>Optimized for real-time space station monitoring systems</p>
+                            <h3>Deployment</h3>
+                            <p>Not deployed anywhere yet; this is a coursework/hackathon-style project</p>
                         </div>
                     </div>
                 </div>
@@ -85,8 +85,8 @@
         <!-- Detection Demo Section -->
         <section id="demo" class="section">
             <div class="container">
-                <h1>Object Detection Demo</h1>
-                <p>Upload an image to test the YOLO model's safety equipment detection capabilities</p>
+                <h1>Mock Detection Demo</h1>
+                <p>Upload an image to see how results would be displayed. The boxes drawn are fixed illustrative examples &mdash; no model runs here. For real inference, use predict.py.</p>
 
                 <div class="demo-container">
                     <div class="upload-area" id="uploadArea">
@@ -117,28 +117,28 @@
         <!-- Performance Dashboard Section -->
         <section id="dashboard" class="section">
             <div class="container">
-                <h1>Model Performance Dashboard</h1>
-                <p>Comprehensive analysis of the YOLO model's detection accuracy and efficiency</p>
+                <h1>Model Performance</h1>
+                <p>No trained model or measured metrics are included in this repo yet, so there is nothing real to chart here. Run train.py and evaluate.py on the Falcon dataset to produce actual numbers.</p>
 
                 <div class="metrics-grid">
                     <div class="metric-card">
                         <div class="metric-icon">🎯</div>
-                        <div class="metric-value">74.2%</div>
+                        <div class="metric-value">&mdash;</div>
                         <div class="metric-label">mAP@0.5</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-icon">📈</div>
-                        <div class="metric-value">79.8%</div>
+                        <div class="metric-value">&mdash;</div>
                         <div class="metric-label">Precision</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-icon">🔄</div>
-                        <div class="metric-value">75.6%</div>
+                        <div class="metric-value">&mdash;</div>
                         <div class="metric-label">Recall</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-icon">⚡</div>
-                        <div class="metric-value">28ms</div>
+                        <div class="metric-value">&mdash;</div>
                         <div class="metric-label">Inference Speed</div>
                     </div>
                 </div>
@@ -163,8 +163,8 @@
         <!-- Live Simulation Section -->
         <section id="live" class="section">
             <div class="container">
-                <h1>Live Detection Simulation</h1>
-                <p>Real-time safety monitoring simulation for space station environments</p>
+                <h1>Mock Detection Simulation</h1>
+                <p>A canned animation with illustrative boxes &mdash; not a live feed and not model output.</p>
 
                 <div class="simulation-controls">
                     <button class="btn btn--primary" id="startSimulation">Start Simulation</button>
@@ -178,7 +178,7 @@
                 <div class="simulation-container">
                     <div class="simulation-feed">
                         <div class="feed-header">
-                            <h3>Space Station Camera Feed</h3>
+                            <h3>Simulated Feed (illustrative)</h3>
                             <div class="timestamp" id="feedTimestamp">--:--:--</div>
                         </div>
                         <div class="feed-content">
@@ -192,7 +192,7 @@
                     <div class="alerts-panel">
                         <h3>Safety Alerts</h3>
                         <div class="alerts-list" id="alertsList">
-                            <div class="alert-message">System ready for monitoring</div>
+                            <div class="alert-message">Mock simulation ready (no model connected)</div>
                         </div>
                     </div>
                 </div>
@@ -223,7 +223,7 @@
                             </div>
                             <div class="spec-item">
                                 <span class="spec-label">Hardware:</span>
-                                <span class="spec-value">NVIDIA GPU</span>
+                                <span class="spec-value">GPU recommended, CPU works</span>
                             </div>
                         </div>
                     </div>
@@ -233,31 +233,31 @@
                         <div class="doc-content">
                             <div class="spec-item">
                                 <span class="spec-label">Training Images:</span>
-                                <span class="spec-value">2,840</span>
+                                <span class="spec-value">Not included in repo</span>
                             </div>
                             <div class="spec-item">
                                 <span class="spec-label">Validation Images:</span>
-                                <span class="spec-value">560</span>
+                                <span class="spec-value">Not included in repo</span>
                             </div>
                             <div class="spec-item">
                                 <span class="spec-label">Test Images:</span>
-                                <span class="spec-value">280</span>
+                                <span class="spec-value">Not included in repo</span>
                             </div>
                             <div class="spec-item">
-                                <span class="spec-label">Training Epochs:</span>
-                                <span class="spec-value">100</span>
+                                <span class="spec-label">Default Training Epochs:</span>
+                                <span class="spec-value">100 (train.py default)</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="doc-card">
-                        <h3>Deployment Options</h3>
+                        <h3>Deployment Status</h3>
                         <div class="doc-content">
                             <ul class="deployment-list">
-                                <li>Cloud API Integration</li>
-                                <li>Edge Device Deployment</li>
-                                <li>Real-time Monitoring Systems</li>
-                                <li>Batch Processing Pipeline</li>
+                                <li>Not deployed (local scripts only)</li>
+                                <li>Possible future work: ONNX export</li>
+                                <li>Possible future work: live camera feed</li>
+                                <li>Batch prediction via predict.py on a folder</li>
                             </ul>
                         </div>
                     </div>
@@ -265,18 +265,7 @@
                     <div class="doc-card">
                         <h3>Performance Benchmarks</h3>
                         <div class="doc-content">
-                            <div class="benchmark-item">
-                                <span class="benchmark-label">Overall F1 Score:</span>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: 77.6%">77.6%</div>
-                                </div>
-                            </div>
-                            <div class="benchmark-item">
-                                <span class="benchmark-label">mAP@0.5:0.95:</span>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: 52.1%">52.1%</div>
-                                </div>
-                            </div>
+                            <p>Not measured yet &mdash; no trained weights or evaluation results are in this repo.</p>
                         </div>
                     </div>
                 </div>
@@ -287,7 +276,7 @@
         <section id="falcon" class="section">
             <div class="container">
                 <h1>Falcon Synthetic Data Integration</h1>
-                <p>Leveraging digital twin technology for enhanced model training and continuous improvement</p>
+                <p>How the Falcon synthetic dataset fits into this project (background only &mdash; no live integration)</p>
 
                 <div class="falcon-overview">
                     <div class="falcon-card">
@@ -336,7 +325,7 @@
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2025 Space Station Safety Detection Project. Powered by AI and Falcon Synthetic Data.</p>
+            <p>Space Station Safety Detection &mdash; student project. Static UI mockup; no model runs on this page.</p>
         </div>
     </footer>
 

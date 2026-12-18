@@ -1,27 +1,46 @@
 #!/usr/bin/env python3
 """
 Space Station Safety Object Detection - Evaluation Script
-Duality AI Hackathon 2025
-
 This script evaluates the trained model and generates performance metrics and visualizations.
 """
 
-import os
-import sys
+import argparse
 import json
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from pathlib import Path
-from ultralytics import YOLO
-import torch
-from sklearn.metrics import confusion_matrix, classification_report
-import pandas as pd
+import sys
 from datetime import datetime
+from pathlib import Path
+
+# numpy / matplotlib / ultralytics are imported lazily in _load_deps() so
+# --help and the missing-model/config checks work without them installed.
+np = None
+plt = None
+
+MISSING_DEPS_HINT = (
+    "Install the dependencies first:\n"
+    "  python -m venv .venv && source .venv/bin/activate   (Windows: .venv\\Scripts\\activate)\n"
+    "  pip install -r requirements.txt"
+)
+
+
+def _load_deps():
+    global np, plt
+    try:
+        import numpy as _np
+        import matplotlib
+        matplotlib.use("Agg")  # headless: plots are saved to files
+        import matplotlib.pyplot as _plt
+    except ImportError as e:
+        sys.exit(f"Error: missing dependency ({e.name}).\n{MISSING_DEPS_HINT}")
+    np, plt = _np, _plt
 
 class ModelEvaluator:
-    def __init__(self, model_path, config_path):
+    def __init__(self, model_path, config_path, output_dir='./results'):
         """Initialize model evaluator"""
+        _load_deps()
+        try:
+            from ultralytics import YOLO
+        except ImportError:
+            sys.exit(f"Error: ultralytics is not installed.\n{MISSING_DEPS_HINT}")
         self.model = YOLO(model_path)
         self.config_path = config_path
 
@@ -36,7 +55,7 @@ class ModelEvaluator:
             6: 'FireExtinguisher'
         }
 
-        self.results_dir = Path('./results')
+        self.results_dir = Path(output_dir)
         self.results_dir.mkdir(exist_ok=True)
 
     def run_validation(self, conf_threshold=0.4):
@@ -71,16 +90,22 @@ class ModelEvaluator:
         # Create figure
         plt.figure(figsize=(10, 8))
 
-        # Create heatmap
-        class_labels = list(self.class_names.values())
-        sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', 
-                   xticklabels=class_labels, yticklabels=class_labels)
+        # Heatmap with plain matplotlib (no seaborn dependency). The
+        # Ultralytics matrix has one extra row/column for background.
+        class_labels = list(self.class_names.values()) + ['background']
+        cm = np.asarray(cm)
+        labels = class_labels[:cm.shape[0]]
+        plt.imshow(cm, cmap='Blues')
+        plt.colorbar()
+        plt.xticks(range(len(labels)), labels, rotation=45, ha='left')
+        plt.yticks(range(len(labels)), labels)
+        for i in range(cm.shape[0]):
+            for j in range(cm.shape[1]):
+                plt.text(j, i, f'{cm[i, j]:.0f}', ha='center', va='center', fontsize=8)
 
         plt.title('Confusion Matrix - Space Station Safety Detection', fontsize=16)
         plt.xlabel('Predicted', fontsize=12)
         plt.ylabel('True', fontsize=12)
-        plt.xticks(rotation=45)
-        plt.yticks(rotation=0)
         plt.tight_layout()
 
         # Save plot
@@ -193,7 +218,7 @@ class ModelEvaluator:
                     class_id = int(box.cls[0])
                     confidence = float(box.conf[0])
                     detected_objects.append({
-                        'class_name': self.class_names[class_id],
+                        'class_name': self.class_names.get(class_id, f'class_{class_id}'),
                         'confidence': confidence
                     })
 
@@ -262,57 +287,94 @@ class ModelEvaluator:
         print(f"Evaluation report saved to: {report_path}")
         return report
 
-def main():
-    import argparse
+def _dataset_val_dir(config_path):
+    """Best-effort read of `path:` + `val:` from the dataset YAML.
 
-    parser = argparse.ArgumentParser(description='Evaluate trained YOLO model')
-    parser.add_argument('--model', type=str, required=True, help='Path to trained model')
-    parser.add_argument('--config', type=str, default='config.yaml', help='Path to config file')
-    parser.add_argument('--test-images', type=str, help='Path to test images directory')
-    parser.add_argument('--conf', type=float, default=0.4, help='Confidence threshold')
-    parser.add_argument('--output-dir', type=str, default='./results', help='Output directory for results')
+    Returns the expected validation-images directory, or None if the
+    config does not declare both keys (Ultralytics will then report
+    the problem itself).
+    """
+    values = {}
+    for line in Path(config_path).read_text().splitlines():
+        line = line.split('#', 1)[0].strip()
+        for key in ('path', 'val'):
+            if line.startswith(key + ':'):
+                values[key] = line.split(':', 1)[1].strip().strip("'\"")
+    if 'path' in values and 'val' in values:
+        return Path(values['path']) / values['val']
+    return None
 
-    args = parser.parse_args()
 
-    # Initialize evaluator
-    evaluator = ModelEvaluator(args.model, args.config)
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description='Evaluate a trained YOLO model on the validation split '
+                    'in --config. No trained weights or dataset are '
+                    'included in this repo (see README.md).')
+    parser.add_argument('--model', required=True,
+                        help='Path to trained model weights (e.g. '
+                             'runs/train/space_station_safety_detection/weights/best.pt)')
+    parser.add_argument('--config', default='config.yaml',
+                        help='Path to dataset config file (default: config.yaml)')
+    parser.add_argument('--test-images',
+                        help='Optional directory of test images for failure-case analysis')
+    parser.add_argument('--conf', type=float, default=0.4, help='Confidence threshold (0-1)')
+    parser.add_argument('--output-dir', default='./results',
+                        help='Output directory for results (default: ./results)')
+    args = parser.parse_args(argv)
 
-    # Create output directory
+    if not 0.0 <= args.conf <= 1.0:
+        parser.error("--conf must be between 0 and 1")
+    if not Path(args.model).is_file():
+        parser.error(
+            f"model weights not found: {args.model}\n"
+            "No trained weights are included in this repo. Train first:\n"
+            "  python train.py --config config.yaml\n"
+            "then pass runs/train/space_station_safety_detection/weights/best.pt")
+    if not Path(args.config).is_file():
+        parser.error(f"config file not found: {args.config}")
+    val_dir = _dataset_val_dir(args.config)
+    if val_dir is not None and not val_dir.is_dir():
+        parser.error(
+            f"validation images not found: {val_dir}\n"
+            "The dataset is not included in this repo; put it under data/ "
+            "as described in README.md, or fix the paths in "
+            f"{args.config}.")
+    if args.test_images and not Path(args.test_images).is_dir():
+        parser.error(f"test images directory not found: {args.test_images}")
+
     output_dir = Path(args.output_dir)
-    output_dir.mkdir(exist_ok=True)
+    evaluator = ModelEvaluator(args.model, args.config, output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Run evaluation
     print("Starting model evaluation...")
+    try:
+        results, metrics = evaluator.run_validation(args.conf)
+        cm = evaluator.create_confusion_matrix(results, output_dir / 'confusion_matrix.png')
+        evaluator.create_performance_plots(metrics, output_dir)
+        failure_cases = []
+        if args.test_images:
+            failure_cases = evaluator.analyze_failure_cases(
+                args.test_images, args.conf, output_dir / 'failure_analysis.json')
+        evaluator.generate_report(results, metrics, cm, failure_cases)
+    except Exception as e:  # one clear line instead of a traceback
+        print(f"Error: evaluation failed: {e}", file=sys.stderr)
+        return 1
 
-    # 1. Run validation
-    results, metrics = evaluator.run_validation(args.conf)
+    def mean_or_value(v):
+        return float(np.mean(v)) if hasattr(v, '__len__') else float(v)
 
-    # 2. Create confusion matrix
-    cm = evaluator.create_confusion_matrix(results, output_dir / 'confusion_matrix.png')
-
-    # 3. Create performance plots
-    evaluator.create_performance_plots(metrics, output_dir)
-
-    # 4. Analyze failure cases if test images provided
-    failure_cases = []
-    if args.test_images:
-        failure_cases = evaluator.analyze_failure_cases(
-            args.test_images, args.conf, output_dir / 'failure_analysis.json')
-
-    # 5. Generate comprehensive report
-    report = evaluator.generate_report(results, metrics, cm, failure_cases)
-
-    # Print summary
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("EVALUATION SUMMARY")
-    print("="*60)
+    print("=" * 60)
     print(f"mAP@0.5: {metrics['mAP50']:.3f}")
     print(f"mAP@0.5:0.95: {metrics['mAP50_95']:.3f}")
-    print(f"Overall Precision: {np.mean(metrics['precision']) if hasattr(metrics['precision'], '__len__') else metrics['precision']:.3f}")
-    print(f"Overall Recall: {np.mean(metrics['recall']) if hasattr(metrics['recall'], '__len__') else metrics['recall']:.3f}")
-    print(f"Overall F1-Score: {np.mean(metrics['f1_score']) if hasattr(metrics['f1_score'], '__len__') else metrics['f1_score']:.3f}")
+    print(f"Overall Precision: {mean_or_value(metrics['precision']):.3f}")
+    print(f"Overall Recall: {mean_or_value(metrics['recall']):.3f}")
+    print(f"Overall F1-Score: {mean_or_value(metrics['f1_score']):.3f}")
     print(f"\nResults saved to: {output_dir}")
-    print("="*60)
+    print("=" * 60)
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
